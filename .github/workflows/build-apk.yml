@@ -26,7 +26,14 @@ jobs:
         
     - name: Grant execute permission for gradlew
       run: chmod +x gradlew
-      
+
+    # AGP 8.1 resolves Android SDK Build-Tools 33.0.1 in addition to compileSdk 34.
+    - name: Install Android SDK packages
+      run: |
+        sdkmanager="${ANDROID_SDK_ROOT:-$ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+        yes | "$sdkmanager" --licenses >/dev/null || true
+        "$sdkmanager" --install "platforms;android-34" "build-tools;34.0.0" "build-tools;33.0.1"
+
     - name: Build APKs
       run: ./gradlew assembleDebug assembleRelease --stacktrace
       
